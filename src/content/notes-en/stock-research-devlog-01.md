@@ -3,8 +3,8 @@ title: "Personal Stock Research Project Devlog 01: MVP Functional Loop"
 description: "System architecture, execution flow, tool contracts, and test cases for the MVP of a personal stock research agent built with DeepSeek, Claude Agent SDK, and yfinance."
 translation:
   mode: auto
-  sourceHash: "sha256:845714d74978f74d50320fb8237eed9f03856e4830c075bb0b76d1621e9fe1aa"
-  generatedHash: "sha256:6a79839dcf87d403e6a39c17551d3c9dae7728079a9b69694a089d2ad3bf63db"
+  sourceHash: "sha256:8a7367c4872303779b5d1f4d5b44cfc2687d64abe9fda880ce1ccd2189545d74"
+  generatedHash: "sha256:86666998071b9d41845306b0ecc769412282a4715da980b776db3847bbcfbf6d"
   rulesVersion: 1
 ---
 
@@ -231,3 +231,11 @@ Return structured result
 | UC-03 | What is the latest news on Tesla (US stock)? | Tool 2 | Tool selection |
 | UC-04 | Give me an overview of US-listed NVIDIA's core business, current valuation, and recent news. | Tool 1 + Tool 2 | Multi-tool invocation and synthesis |
 | UC-05 | Why does Alibaba's stock keep falling? | Clarify, then call as needed | Cross-market ticker clarification (e.g., US `BABA` vs. HK `9988.HK`) and handling insufficient evidence for attribution questions |
+
+## 5. Issue Resolution Log
+
+### 5.1 `yfinance` Call Failure
+
+- **Error message**: Rate limited (`Too Many Requests`), with no valid fields returned.
+- **Root cause**: Both `HTTP_PROXY` and `HTTPS_PROXY` were empty (direct outbound connection), and mainland China IPs cannot access Yahoo Finance reliably. `yfinance` does not distinguish between errors such as a 403 regional block and a 429 rate limit, raising `YFRateLimitError("Too Many Requests")` for all of them, which surfaced as a rate-limit error.
+- **Resolution**: Inject a proxy specifically for `yfinance`.
