@@ -238,3 +238,25 @@ order: 10
 - **报错信息**：接口限流（`Too Many Requests`），未获得任何有效字段。
 - **报错原因**：`HTTP_PROXY` / `HTTPS_PROXY` 均为空（直连出网），大陆 IP 无法正常访问 Yahoo Finance。`yfinance` 没有区分“403 地区拦截”和“429 频控限流”等不同错误，统一抛出 `YFRateLimitError("Too Many Requests")`，因此最终表现为“接口限流”报错。
 - **解决方案**：针对 `yfinance` 单独注入代理。
+
+## 6. 改进方向
+
+### 6.1 返回的新闻导语都是空话，价值不大
+
+示例：
+
+> **1. Why the AI rally is accelerating**
+> - 发布方：Yahoo Finance Video
+> - 发布时间：2026-12-21 15:12 UTC
+> - 摘要要点：Niles Investment Management 创始人 Dan Niles 与 Yahoo Finance 的 Brian Sozzi 讨论科技股上涨，其中提到 Google、Meta 和 Tesla 等个股。
+> - 原文链接：https://finance.yahoo.com/video/why-the-ai-rally-is-accelerating-151211072.html
+
+**问题**：缺乏核心结论、具体数字以及多空立场。
+
+### 6.2 重要新闻的选择比较困难
+
+**问题**：目前只取最新的 3 条新闻返回，没有对媒体可信度做白名单 / 可信度分级，无法真正筛选出重要新闻。
+
+### 6.3 缺少事实核查机制
+
+**问题**：目前围绕 `get_stock_info` 缺少“数值一致性核查”、“无工具调用却报数据”拦截、“抓取时间与行情时间核查”、“文本声明与证据（Claim-to-Evidence）对齐”以及“多源交叉验证”等机制。

@@ -3,8 +3,8 @@ title: "Personal Stock Research Project Devlog 01: MVP Functional Loop"
 description: "System architecture, execution flow, tool contracts, and test cases for the MVP of a personal stock research agent built with DeepSeek, Claude Agent SDK, and yfinance."
 translation:
   mode: auto
-  sourceHash: "sha256:8a7367c4872303779b5d1f4d5b44cfc2687d64abe9fda880ce1ccd2189545d74"
-  generatedHash: "sha256:86666998071b9d41845306b0ecc769412282a4715da980b776db3847bbcfbf6d"
+  sourceHash: "sha256:f229efcca4ac779234bab62b51a6602440a83b7159e82c3799c36c166529ebd0"
+  generatedHash: "sha256:211dc0bcb518657b37b392f014f9a9c8b242ca7d50ba65c001db4e37060f9240"
   rulesVersion: 1
 ---
 
@@ -239,3 +239,25 @@ Return structured result
 - **Error message**: Rate limited (`Too Many Requests`), with no valid fields returned.
 - **Root cause**: Both `HTTP_PROXY` and `HTTPS_PROXY` were empty (direct outbound connection), and mainland China IPs cannot access Yahoo Finance reliably. `yfinance` does not distinguish between errors such as a 403 regional block and a 429 rate limit, raising `YFRateLimitError("Too Many Requests")` for all of them, which surfaced as a rate-limit error.
 - **Resolution**: Inject a proxy specifically for `yfinance`.
+
+## 6. Areas for Improvement
+
+### 6.1 Returned News Summaries Are Generic and Low-Value
+
+Example:
+
+> **1. Why the AI rally is accelerating**
+> - Publisher: Yahoo Finance Video
+> - Published: 2026-12-21 15:12 UTC
+> - Summary: Dan Niles, founder of Niles Investment Management, discusses the tech stock rally with Yahoo Finance's Brian Sozzi, mentioning stocks including Google, Meta, and Tesla.
+> - Original link: https://finance.yahoo.com/video/why-the-ai-rally-is-accelerating-151211072.html
+
+**Issue**: Lacks core takeaways, concrete figures, and a clear bullish/bearish stance.
+
+### 6.2 Difficulty Selecting High-Signal News
+
+**Issue**: Currently only the latest 3 news items are returned, without a media allowlist or source credibility tiering, making it difficult to surface genuinely important news.
+
+### 6.3 Lack of Fact-Checking Mechanisms
+
+**Issue**: Around `get_stock_info`, there is currently no numerical consistency check, interception of data reported without a tool call, verification between fetch time and quote timestamp, claim-to-evidence alignment, or multi-source cross-validation.
