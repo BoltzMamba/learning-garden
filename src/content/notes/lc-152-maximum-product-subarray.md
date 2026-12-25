@@ -10,6 +10,8 @@ problem:
   url: "https://leetcode.cn/problems/maximum-product-subarray/"
   difficulty: medium
   exam: false
+series: "dp-practice"
+order: 30
 related: []
 ---
 

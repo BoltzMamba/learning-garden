@@ -10,7 +10,9 @@ problem:
   url: "https://leetcode.cn/problems/longest-increasing-subsequence/"
   difficulty: medium
   exam: false
-related: []
+series: "dp-practice"
+order: 40
+related: ["lc-32-longest-valid-parentheses"]
 ---
 
 ## 题意

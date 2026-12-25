@@ -10,7 +10,9 @@ problem:
   url: "https://leetcode.cn/problems/climbing-stairs/"
   difficulty: easy
   exam: false
-related: []
+series: "dp-practice"
+order: 10
+related: ["lc-198-house-robber", "lc-279-perfect-squares"]
 ---
 
 ## 题意

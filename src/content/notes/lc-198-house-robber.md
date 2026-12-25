@@ -10,7 +10,9 @@ problem:
   url: "https://leetcode.cn/problems/house-robber/"
   difficulty: medium
   exam: false
-related: []
+series: "dp-practice"
+order: 20
+related: ["lc-70-climbing-stairs"]
 ---
 
 ## 题意

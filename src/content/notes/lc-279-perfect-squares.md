@@ -10,7 +10,9 @@ problem:
   url: "https://leetcode.cn/problems/perfect-squares/"
   difficulty: medium
   exam: false
-related: []
+series: "dp-practice"
+order: 60
+related: ["lc-70-climbing-stairs", "lc-139-word-break", "lc-416-partition-equal-subset-sum"]
 ---
 
 ## 题意

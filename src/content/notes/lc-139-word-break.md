@@ -10,7 +10,9 @@ problem:
   url: "https://leetcode.cn/problems/word-break/"
   difficulty: medium
   exam: false
-related: []
+series: "dp-practice"
+order: 70
+related: ["lc-279-perfect-squares", "lc-416-partition-equal-subset-sum"]
 ---
 
 ## 题意

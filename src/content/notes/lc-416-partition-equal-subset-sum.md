@@ -10,7 +10,9 @@ problem:
   url: "https://leetcode.cn/problems/partition-equal-subset-sum/"
   difficulty: medium
   exam: false
-related: []
+series: "dp-practice"
+order: 80
+related: ["lc-279-perfect-squares", "lc-139-word-break"]
 ---
 
 ## 题意
