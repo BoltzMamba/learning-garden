@@ -57,13 +57,13 @@ const widths = [
     <div class="mt-3.5">
       <div class="flex items-center justify-between">
         <label for="reading-font-slider" class="font-mono text-[11px] text-muted">{t('reading.fontSize')}</label>
-        <output for="reading-font-slider" class="font-mono text-[11px] text-accent" data-reading-font-value>100%</output>
+        <output for="reading-font-slider" class="font-mono text-[11px] text-accent" data-reading-font-value>17px</output>
       </div>
       <div class="mt-1.5 flex items-center gap-2">
         <button
           type="button"
           class="reading-step grid h-6 w-6 shrink-0 place-items-center rounded border border-line font-mono text-[11px] text-muted hover:text-fg hover:border-accent"
-          data-reading-font-step="-5"
+          data-reading-font-step="-1"
           aria-label={t('reading.fontSize.decrease')}
           title={t('reading.fontSize.decrease')}
         >
@@ -72,17 +72,17 @@ const widths = [
         <input
           id="reading-font-slider"
           type="range"
-          min="75"
-          max="135"
+          min="10"
+          max="24"
           step="1"
-          value="100"
+          value="17"
           class="reading-slider w-full cursor-pointer"
           data-reading-font-slider
         />
         <button
           type="button"
           class="reading-step grid h-6 w-6 shrink-0 place-items-center rounded border border-line font-mono text-sm font-medium text-muted hover:text-fg hover:border-accent"
-          data-reading-font-step="5"
+          data-reading-font-step="1"
           aria-label={t('reading.fontSize.increase')}
           title={t('reading.fontSize.increase')}
         >
@@ -127,14 +127,13 @@ const widths = [
   }
   .reading-slider {
     accent-color: var(--accent);
-    height: 4px;
   }
 </style>
 
 <script>
-  const MIN_PCT = 75;
-  const MAX_PCT = 135;
-  const DEFAULT_PCT = 100;
+  const MIN_PX = 10;
+  const MAX_PX = 24;
+  const DEFAULT_PX = 17;
 
   const root = document.documentElement;
   const host = document.querySelector<HTMLElement>('[data-reading-settings]');
@@ -150,8 +149,8 @@ const widths = [
 
     type WidthMode = 'standard' | 'wide' | 'full';
 
-    function clampPct(n: number): number {
-      return Number.isFinite(n) ? Math.min(MAX_PCT, Math.max(MIN_PCT, Math.round(n))) : DEFAULT_PCT;
+    function clampPx(n: number): number {
+      return Number.isFinite(n) ? Math.min(MAX_PX, Math.max(MIN_PX, Math.round(n))) : DEFAULT_PX;
     }
 
     function currentWidth(): WidthMode {
@@ -159,18 +158,18 @@ const widths = [
       return v === 'wide' || v === 'full' ? v : 'standard';
     }
 
-    function currentPct(): number {
-      return clampPct(parseInt(root.dataset.fontSize ?? '', 10));
+    function currentPx(): number {
+      return clampPx(parseInt(root.dataset.fontSize ?? '', 10));
     }
 
     function sync() {
       const w = currentWidth();
-      const pct = currentPct();
+      const px = currentPx();
       widthButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.readingWidth === w)));
-      if (slider) slider.value = String(pct);
-      if (valueLabel) valueLabel.textContent = `${pct}%`;
+      if (slider) slider.value = String(px);
+      if (valueLabel) valueLabel.textContent = `${px}px`;
       if (resetButton) {
-        resetButton.disabled = w === 'standard' && pct === DEFAULT_PCT;
+        resetButton.disabled = w === 'standard' && px === DEFAULT_PX;
       }
     }
 
@@ -184,12 +183,12 @@ const widths = [
       sync();
     }
 
-    function setFontPct(next: number) {
-      const pct = clampPct(next);
-      root.dataset.fontSize = String(pct);
-      root.style.setProperty('--prose-scale', String(pct / 100));
+    function setFontPx(next: number) {
+      const px = clampPx(next);
+      root.dataset.fontSize = String(px);
+      root.style.setProperty('--prose-size', `${px}px`);
       try {
-        localStorage.setItem('lg-font-size', String(pct));
+        localStorage.setItem('lg-font-size', String(px));
       } catch {
         /* ignore */
       }
@@ -208,6 +207,12 @@ const widths = [
       setOpen(Boolean(panel.hidden));
     });
 
+    const onSlider = () => {
+      if (slider) setFontPx(parseInt(slider.value, 10));
+    };
+    slider?.addEventListener('input', onSlider);
+    slider?.addEventListener('change', onSlider);
+
     widthButtons.forEach((b) =>
       b.addEventListener('click', () => {
         const v = b.dataset.readingWidth as WidthMode;
@@ -215,20 +220,16 @@ const widths = [
       }),
     );
 
-    slider?.addEventListener('input', () => {
-      setFontPct(parseInt(slider.value, 10));
-    });
-
     stepButtons.forEach((b) =>
       b.addEventListener('click', () => {
         const delta = parseInt(b.dataset.readingFontStep ?? '0', 10);
-        setFontPct(currentPct() + delta);
+        setFontPx(currentPx() + delta);
       }),
     );
 
     resetButton?.addEventListener('click', () => {
       setWidth('standard');
-      setFontPct(DEFAULT_PCT);
+      setFontPx(DEFAULT_PX);
     });
 
     document.addEventListener('click', (e) => {

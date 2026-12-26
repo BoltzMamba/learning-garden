@@ -44,7 +44,7 @@
   --container-wide: 1000px;
   --container-header: 1000px;
   --container-header-overlay: 1200px;
-  --prose-scale: 1;
+  --prose-size: 17px;
   /* Article marks (light): text colours :ink[…]{color} and highlights ==…== / :hl[…]{color}.
      Contrast on --bg ≥ 4.5:1; text on every highlight ≥ 11:1. */
   --ink-default: var(--text);
@@ -258,12 +258,12 @@ button.chip:hover {
 
 /* ---------- Prose (article body) ---------- */
 .prose {
-  font-size: calc(1.0625rem * var(--prose-scale));
+  font-size: var(--prose-size);
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
 .prose.prose-compact {
-  font-size: calc(0.95rem * var(--prose-scale));
+  font-size: calc(var(--prose-size) * 0.9);
 }
 .prose > * + * {
   margin-top: 1.1em;
@@ -277,15 +277,15 @@ button.chip:hover {
   scroll-margin-top: 5rem;
 }
 .prose h2 {
-  font-size: calc(1.45rem * var(--prose-scale));
+  font-size: 1.36em;
   padding-bottom: 0.3em;
   border-bottom: 1px solid var(--border);
 }
 .prose h3 {
-  font-size: calc(1.2rem * var(--prose-scale));
+  font-size: 1.12em;
 }
 .prose h4 {
-  font-size: calc(1.05rem * var(--prose-scale));
+  font-size: 1em;
 }
 .prose a {
   color: var(--accent);
@@ -336,7 +336,7 @@ button.chip:hover {
 }
 .prose pre {
   font-family: var(--font-mono);
-  font-size: calc(0.875rem * var(--prose-scale));
+  font-size: 0.85em;
   line-height: 1.65;
   padding: 1rem 1.125rem;
   border-radius: 8px;
