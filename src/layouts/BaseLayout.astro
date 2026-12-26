@@ -26,7 +26,7 @@ const canonical = new URL(localePath(lang, path), Astro.site);
 ---
 
 <!doctype html>
-<html lang={htmlLang[lang]} data-theme="light" data-width="standard" data-font-size="md">
+<html lang={htmlLang[lang]} data-theme="light" data-width="standard" data-font-size="100">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -62,8 +62,11 @@ const canonical = new URL(localePath(lang, path), Astro.site);
           fontSize = localStorage.getItem('lg-font-size');
         } catch (e) {}
         document.documentElement.dataset.width = width === 'wide' || width === 'full' ? width : 'standard';
-        document.documentElement.dataset.fontSize =
-          fontSize === 'sm' || fontSize === 'lg' || fontSize === 'xl' ? fontSize : 'md';
+        var legacy = { sm: 92, md: 100, lg: 112, xl: 125 };
+        var parsed = fontSize && fontSize in legacy ? legacy[fontSize] : parseInt(fontSize || '', 10);
+        var pct = isFinite(parsed) ? Math.min(135, Math.max(75, parsed)) : 100;
+        document.documentElement.dataset.fontSize = String(pct);
+        document.documentElement.style.setProperty('--prose-scale', String(pct / 100));
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -240,19 +240,6 @@ button.chip:hover {
   --container-header-overlay: 1440px;
 }
 
-:root[data-font-size='sm'] {
-  --prose-scale: 0.92;
-}
-:root[data-font-size='md'] {
-  --prose-scale: 1;
-}
-:root[data-font-size='lg'] {
-  --prose-scale: 1.12;
-}
-:root[data-font-size='xl'] {
-  --prose-scale: 1.25;
-}
-
 .layout-container {
   transition: max-width 0.2s ease;
 }

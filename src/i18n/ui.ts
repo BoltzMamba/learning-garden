@@ -36,10 +36,8 @@ const zh = {
   'reading.width.wide': '加宽',
   'reading.width.full': '超宽',
   'reading.fontSize': '正文字号',
-  'reading.fontSize.sm': '小',
-  'reading.fontSize.md': '标准',
-  'reading.fontSize.lg': '大',
-  'reading.fontSize.xl': '特大',
+  'reading.fontSize.decrease': '缩小字号',
+  'reading.fontSize.increase': '增大字号',
   'reading.reset': '恢复默认',
 
   'home.intro': '这里是我的学习花园：文章发布之后并没有结束，知识会在复习、修订、提问与回答中继续生长。',
@@ -282,10 +280,8 @@ const en: Record<UiKey, string> = {
   'reading.width.wide': 'Wide',
   'reading.width.full': 'Full',
   'reading.fontSize': 'Font size',
-  'reading.fontSize.sm': 'S',
-  'reading.fontSize.md': 'M',
-  'reading.fontSize.lg': 'L',
-  'reading.fontSize.xl': 'XL',
+  'reading.fontSize.decrease': 'Decrease font size',
+  'reading.fontSize.increase': 'Increase font size',
   'reading.reset': 'Reset',
 
   'home.intro':
