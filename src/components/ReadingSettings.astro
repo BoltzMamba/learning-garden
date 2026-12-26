@@ -1,0 +1,215 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui.ts';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const widths = [
+  { id: 'standard', label: t('reading.width.standard') },
+  { id: 'wide', label: t('reading.width.wide') },
+  { id: 'full', label: t('reading.width.full') },
+] as const;
+
+const fontSizes = [
+  { id: 'sm', label: t('reading.fontSize.sm') },
+  { id: 'md', label: t('reading.fontSize.md') },
+  { id: 'lg', label: t('reading.fontSize.lg') },
+  { id: 'xl', label: t('reading.fontSize.xl') },
+] as const;
+---
+
+<div class="relative" data-reading-settings>
+  <button
+    type="button"
+    id="reading-toggle"
+    class="reading-trigger grid h-8 min-w-8 px-1.5 place-items-center rounded font-mono text-xs font-medium text-muted hover:text-fg"
+    aria-label={t('reading.toggle')}
+    title={t('reading.toggle')}
+    aria-expanded="false"
+    aria-controls="reading-panel"
+    aria-haspopup="true"
+  >
+    Aa
+  </button>
+
+  <div
+    id="reading-panel"
+    class="reading-panel absolute right-0 top-full mt-2 z-50 w-64 rounded-lg border border-line bg-surface p-3.5 text-fg"
+    role="region"
+    aria-label={t('reading.toggle')}
+    hidden
+  >
+    <div>
+      <p class="font-mono text-[11px] text-muted">{t('reading.width')}</p>
+      <div class="mt-1.5 grid grid-cols-3 gap-1.5" role="group" aria-label={t('reading.width')}>
+        {
+          widths.map((w) => (
+            <button
+              type="button"
+              class="reading-opt rounded border border-line px-2 py-1 text-xs text-muted hover:text-fg"
+              data-reading-width={w.id}
+              aria-pressed={w.id === 'standard' ? 'true' : 'false'}
+            >
+              {w.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-3.5">
+      <p class="font-mono text-[11px] text-muted">{t('reading.fontSize')}</p>
+      <div class="mt-1.5 grid grid-cols-4 gap-1.5" role="group" aria-label={t('reading.fontSize')}>
+        {
+          fontSizes.map((s) => (
+            <button
+              type="button"
+              class="reading-opt rounded border border-line px-1.5 py-1 text-xs text-muted hover:text-fg"
+              data-reading-font-size={s.id}
+              aria-pressed={s.id === 'md' ? 'true' : 'false'}
+            >
+              {s.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-3 flex justify-end border-t border-line pt-2.5">
+      <button
+        type="button"
+        class="reading-reset font-mono text-[11px] text-muted hover:text-accent disabled:opacity-40 disabled:pointer-events-none"
+        data-reading-reset
+        disabled
+      >
+        {t('reading.reset')}
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .reading-trigger[aria-expanded='true'] {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .reading-panel {
+    box-shadow: var(--concept-card-shadow);
+  }
+  .reading-opt {
+    transition:
+      border-color 0.15s,
+      color 0.15s,
+      background-color 0.15s;
+  }
+  .reading-opt[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const host = document.querySelector<HTMLElement>('[data-reading-settings]');
+  const trigger = document.getElementById('reading-toggle') as HTMLButtonElement | null;
+  const panel = document.getElementById('reading-panel') as HTMLElement | null;
+
+  if (host && trigger && panel) {
+    const widthButtons = host.querySelectorAll<HTMLButtonElement>('[data-reading-width]');
+    const fontButtons = host.querySelectorAll<HTMLButtonElement>('[data-reading-font-size]');
+    const resetButton = host.querySelector<HTMLButtonElement>('[data-reading-reset]');
+
+    type WidthMode = 'standard' | 'wide' | 'full';
+    type FontSizeMode = 'sm' | 'md' | 'lg' | 'xl';
+
+    function currentWidth(): WidthMode {
+      const v = root.dataset.width;
+      return v === 'wide' || v === 'full' ? v : 'standard';
+    }
+
+    function currentFontSize(): FontSizeMode {
+      const v = root.dataset.fontSize;
+      return v === 'sm' || v === 'lg' || v === 'xl' ? v : 'md';
+    }
+
+    function sync() {
+      const w = currentWidth();
+      const f = currentFontSize();
+      widthButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.readingWidth === w)));
+      fontButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.readingFontSize === f)));
+      if (resetButton) {
+        resetButton.disabled = w === 'standard' && f === 'md';
+      }
+    }
+
+    function setWidth(next: WidthMode) {
+      root.dataset.width = next;
+      try {
+        localStorage.setItem('lg-width', next);
+      } catch {
+        /* ignore */
+      }
+      sync();
+    }
+
+    function setFontSize(next: FontSizeMode) {
+      root.dataset.fontSize = next;
+      try {
+        localStorage.setItem('lg-font-size', next);
+      } catch {
+        /* ignore */
+      }
+      sync();
+    }
+
+    function setOpen(open: boolean) {
+      panel!.hidden = !open;
+      trigger!.setAttribute('aria-expanded', String(open));
+    }
+
+    sync();
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(Boolean(panel.hidden));
+    });
+
+    widthButtons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const v = b.dataset.readingWidth as WidthMode;
+        setWidth(v);
+      }),
+    );
+
+    fontButtons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const v = b.dataset.readingFontSize as FontSizeMode;
+        setFontSize(v);
+      }),
+    );
+
+    resetButton?.addEventListener('click', () => {
+      setWidth('standard');
+      setFontSize('md');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!panel.hidden && !host.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+  }
+</script>

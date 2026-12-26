@@ -1,6 +1,7 @@
 ---
 import { languages, LANGS, useTranslations, type Lang } from '../i18n/ui.ts';
 import { localePath } from '../i18n/paths.ts';
+import ReadingSettings from './ReadingSettings.astro';
 
 interface Props {
   lang: Lang;
@@ -31,7 +32,7 @@ const otherLangs = LANGS.filter((l) => l !== lang);
   ]}
   data-overlay={overlay ? '' : undefined}
 >
-  <div class:list={['mx-auto flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-14', overlay ? 'max-w-[1200px]' : 'max-w-[1000px]']}>
+  <div class:list={['layout-container mx-auto flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-14', overlay ? 'layout-header-overlay' : 'layout-header']}>
     <a href={localePath(lang, '/')} class="font-mono text-sm font-medium tracking-tight shrink-0 no-underline">
       <span class="text-accent" aria-hidden="true">~/</span><span class="hidden sm:inline">learning-</span>garden
     </a>
@@ -69,6 +70,7 @@ const otherLangs = LANGS.filter((l) => l !== lang);
           </a>
         ))
       }
+      <ReadingSettings lang={lang} />
       <button
         type="button"
         id="theme-toggle"

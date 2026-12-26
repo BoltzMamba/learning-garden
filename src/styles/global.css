@@ -39,6 +39,12 @@
   --cal-3: #3f9a7c;
   --cal-4: #1f6b54;
   --focus: #1f6b54;
+  /* Layout container widths (standard / wide / full) and reading typography scale */
+  --container-reading: 760px;
+  --container-wide: 1000px;
+  --container-header: 1000px;
+  --container-header-overlay: 1200px;
+  --prose-scale: 1;
   /* Article marks (light): text colours :ink[…]{color} and highlights ==…== / :hl[…]{color}.
      Contrast on --bg ≥ 4.5:1; text on every highlight ≥ 11:1. */
   --ink-default: var(--text);
@@ -220,11 +226,57 @@ button.chip:hover {
   color: var(--accent);
 }
 
+/* ---------- Reading preferences (width & prose font size) ---------- */
+:root[data-width='wide'] {
+  --container-reading: 1080px;
+  --container-wide: 1200px;
+  --container-header: 1200px;
+  --container-header-overlay: 1280px;
+}
+:root[data-width='full'] {
+  --container-reading: 1360px;
+  --container-wide: 1440px;
+  --container-header: 1440px;
+  --container-header-overlay: 1440px;
+}
+
+:root[data-font-size='sm'] {
+  --prose-scale: 0.92;
+}
+:root[data-font-size='md'] {
+  --prose-scale: 1;
+}
+:root[data-font-size='lg'] {
+  --prose-scale: 1.12;
+}
+:root[data-font-size='xl'] {
+  --prose-scale: 1.25;
+}
+
+.layout-container {
+  transition: max-width 0.2s ease;
+}
+.layout-reading {
+  max-width: var(--container-reading);
+}
+.layout-wide {
+  max-width: var(--container-wide);
+}
+.layout-header {
+  max-width: var(--container-header);
+}
+.layout-header-overlay {
+  max-width: var(--container-header-overlay);
+}
+
 /* ---------- Prose (article body) ---------- */
 .prose {
-  font-size: 1.0625rem;
+  font-size: calc(1.0625rem * var(--prose-scale));
   line-height: 1.8;
   overflow-wrap: anywhere;
+}
+.prose.prose-compact {
+  font-size: calc(0.95rem * var(--prose-scale));
 }
 .prose > * + * {
   margin-top: 1.1em;
@@ -238,15 +290,15 @@ button.chip:hover {
   scroll-margin-top: 5rem;
 }
 .prose h2 {
-  font-size: 1.45rem;
+  font-size: calc(1.45rem * var(--prose-scale));
   padding-bottom: 0.3em;
   border-bottom: 1px solid var(--border);
 }
 .prose h3 {
-  font-size: 1.2rem;
+  font-size: calc(1.2rem * var(--prose-scale));
 }
 .prose h4 {
-  font-size: 1.05rem;
+  font-size: calc(1.05rem * var(--prose-scale));
 }
 .prose a {
   color: var(--accent);
@@ -297,7 +349,7 @@ button.chip:hover {
 }
 .prose pre {
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: calc(0.875rem * var(--prose-scale));
   line-height: 1.65;
   padding: 1rem 1.125rem;
   border-radius: 8px;

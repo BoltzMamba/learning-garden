@@ -26,7 +26,7 @@ const canonical = new URL(localePath(lang, path), Astro.site);
 ---
 
 <!doctype html>
-<html lang={htmlLang[lang]} data-theme="light">
+<html lang={htmlLang[lang]} data-theme="light" data-width="standard" data-font-size="md">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,6 +54,16 @@ const canonical = new URL(localePath(lang, path), Astro.site);
         var concepts = null;
         try { concepts = localStorage.getItem('lg-concepts'); } catch (e) {}
         document.documentElement.dataset.concepts = concepts === 'on' ? 'on' : 'off';
+        // Reading preferences: page width & prose font size (src/components/ReadingSettings.astro).
+        var width = null;
+        var fontSize = null;
+        try {
+          width = localStorage.getItem('lg-width');
+          fontSize = localStorage.getItem('lg-font-size');
+        } catch (e) {}
+        document.documentElement.dataset.width = width === 'wide' || width === 'full' ? width : 'standard';
+        document.documentElement.dataset.fontSize =
+          fontSize === 'sm' || fontSize === 'lg' || fontSize === 'xl' ? fontSize : 'md';
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -76,7 +86,10 @@ const canonical = new URL(localePath(lang, path), Astro.site);
     </a>
     <Header lang={lang} path={path} overlay={immersive} />
     <slot name="hero" />
-    <main id="main" class:list={['mx-auto w-full flex-1 px-4 sm:px-6 py-8 sm:py-12', wide ? 'max-w-[1000px]' : 'max-w-[760px]']}>
+    <main
+      id="main"
+      class:list={['layout-container mx-auto w-full flex-1 px-4 sm:px-6 py-8 sm:py-12', wide ? 'layout-wide' : 'layout-reading']}
+    >
       <slot />
     </main>
     <Footer lang={lang} />
