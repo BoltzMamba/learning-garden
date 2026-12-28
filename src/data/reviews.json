@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "noteId": "lc-206-reverse-linked-list",
+    "date": "2026-12-28",
+    "mastery": 4,
+    "reflection": "复习反转链表，补充了递归回溯写法及递归优化版本。"
+  }
+]

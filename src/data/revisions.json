@@ -4,5 +4,11 @@
     "noteId": "how-this-garden-works",
     "date": "2026-11-17",
     "summary": "将说明文章扩展为完整使用指南，补充专题、双模式图谱、问答与发布流程，校正 GitHub 贡献及日历统计说明。"
+  },
+  {
+    "id": "lc-206-reverse-linked-list--2026-12-28--1",
+    "noteId": "lc-206-reverse-linked-list",
+    "date": "2026-12-28",
+    "summary": "补充递归回溯思路、递归实现及递归优化写法。"
   }
 ]

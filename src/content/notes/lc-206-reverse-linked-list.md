@@ -19,14 +19,25 @@ related: []
 
 ## 思路
 
-采用迭代写法，逐个把节点的 `next` 指针反向：
+迭代写法，逐个把节点的 `next` 指针反向：
 
 1. 空链表直接返回 `None`。
 2. 令 `cur = head`、`nxt1 = cur.next`，先把原头节点的 `cur.next` 置为 `None`（否则反转后原头节点和第二个节点会互相指向形成环）。
 3. 只要 `nxt1` 不为空，就先用 `nxt2 = nxt1.next` 保存后续链表，再将 `nxt1.next = cur` 完成反转，最后把 `cur` 和 `nxt1` 整体后移一位。
 4. 循环结束时 `cur` 指向原链表的尾节点，即新链表的头节点。
 
+递归写法：
+
+我的思路是利用递归先遍历到链表末尾，再在递归回溯的过程中逐层反转节点之间的连接关系。
+1. 从头节点开始，将当前节点 cur 作为递归函数的输入。
+2. 当 cur.next == None 时，说明已经到达原链表的尾节点，将其记录为反转后的新头节点 new_head，并开始递归回溯。
+3. 每一层递归接收下一层返回的节点 pre，该节点实际上就是原链表中当前节点的下一个节点。通过 pre.next = cur 反转两个节点之间的连接关系，再返回当前节点 cur，供上一层递归继续反转。
+4. 当所有递归结束时，将原头节点的 next 设置为 None，断开原有连接。
+5. 最终返回此前记录的 new_head，完成整个链表的反转。
+
 ## 代码
+
+迭代：
 
 ```python
 # Definition for singly-linked list.
@@ -48,6 +59,57 @@ class Solution:
             nxt1 = nxt2
 
         return cur
+```
+
+递归：
+
+```python
+# Definition for singly-linked list.
+# class ListNode:
+#     def __init__(self, val=0, next=None):
+#         self.val = val
+#         self.next = next
+class Solution:
+    def reverseList(self, head: ListNode | None) -> ListNode | None:
+        if head == None:
+            return None
+
+        cur = head
+        new_head = None
+
+        def rev(cur: ListNode | None) -> ListNode | None:
+            nonlocal new_head
+            nxt1 = cur.next
+
+            if nxt1 == None:
+                new_head = cur
+                return new_head
+            else:
+                pre = rev(nxt1)
+                pre.next = cur
+                return cur
+        pre = rev(cur)
+        pre.next = None
+
+        return new_head
+```
+
+递归的优化思路：
+
+从头开始遍历，每经过一个节点，就将它的指针指向前一个节点。
+
+```python
+class Solution:
+    def reverseList(self, head: ListNode | None) -> ListNode | None:
+        if head is None or head.next is None:
+            return head
+
+        new_head = self.reverseList(head.next)
+
+        head.next.next = head
+        head.next = None
+
+        return new_head
 ```
 
 ## 复杂度
