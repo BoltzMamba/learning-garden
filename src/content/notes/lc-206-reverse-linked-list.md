@@ -104,9 +104,12 @@ class Solution:
         if head is None or head.next is None:
             return head
 
-        new_head = self.reverseList(head.next)
+        nxt1 = head.next
+        nxt2 = head.next.next
 
-        head.next.next = head
+        new_head = self.reverseList(nxt1)
+
+        nxt1.next = head
         head.next = None
 
         return new_head

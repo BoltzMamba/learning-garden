@@ -3,8 +3,8 @@ title: "LeetCode 206. Reverse Linked List"
 description: "Reverse node pointers iteratively with three pointers, clearing the original head's next pointer first to avoid a cycle; O(n) time and O(1) space."
 translation:
   mode: auto
-  sourceHash: "sha256:4529a049851c81ec73be96545b746aa7d9a4564d68215279c74b668d2f246449"
-  generatedHash: "sha256:faef602ee515e5bdeff46531c19b62afad8b225d9db642322386da34da733aad"
+  sourceHash: "sha256:6e2b021cfd92653a950e65c39ede0773c441f1832dfa37eef3e0751b76e45f8a"
+  generatedHash: "sha256:76c4ca75206a04c49b166128a3ee78ae49e25e00d480fa5c26887ecca09bfc8e"
   rulesVersion: 1
 ---
 
@@ -97,9 +97,12 @@ class Solution:
         if head is None or head.next is None:
             return head
 
-        new_head = self.reverseList(head.next)
+        nxt1 = head.next
+        nxt2 = head.next.next
 
-        head.next.next = head
+        new_head = self.reverseList(nxt1)
+
+        nxt1.next = head
         head.next = None
 
         return new_head
