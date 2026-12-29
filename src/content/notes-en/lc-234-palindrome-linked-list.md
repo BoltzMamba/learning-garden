@@ -3,8 +3,8 @@ title: "LeetCode 234. Palindrome Linked List"
 description: "Use fast and slow pointers to find the midpoint while reversing the first half in place, skip the middle node on odd lengths, and compare both halves in O(n) time and O(1) space."
 translation:
   mode: auto
-  sourceHash: "sha256:e22c92d6794e86b519f76cdba41c372d3bc765cb66c3c75bd916b80d293e614f"
-  generatedHash: "sha256:6be1b78968f75d5208ac1cad5f49f1275b2b1de241796203418a7cf4f5060a3a"
+  sourceHash: "sha256:8e37ba2a995dc8e0e015463f4b9fbf9583e546045a48349d6422fb49e09d5d76"
+  generatedHash: "sha256:02cb09a467b780eea2b84b0c071797b7d4557a43a7664eac7a80ac4dc5908e52"
   rulesVersion: 1
 ---
 
@@ -14,16 +14,9 @@ Given the `head` of a singly linked list, determine whether it is a palindrome (
 
 ## Approach
 
-Use **fast and slow pointers** to locate the midpoint in a single pass while reversing the first half of the list in place as the slow pointer advances (using the same pointer-reversal technique as [[lc-206-reverse-linked-list]]), then compare both halves outward from the center:
+Use **fast and slow pointers** to locate the midpoint in a single pass while reversing the first half of the list in place as the slow pointer advances (using the same pointer-reversal technique as [[lc-206-reverse-linked-list]]), then compare both halves outward from the center.
 
-1. Initialize `fast = head`, `slow = head`, and `pre = None`.
-2. **Find the midpoint while reversing the first half**: as long as both `fast` and `fast.next` are non-null:
-   - Advance `fast` by two steps: `fast = fast.next.next`.
-   - Advance `slow` by one step while reversing its link: save `nxt = slow.next`, set `slow.next = pre`, then update `pre = slow` and `slow = nxt`.
-3. **Handle odd vs. even lengths**:
-   - If the list has **even** length, the loop ends with `fast` as `None`; `pre` points to the head of the reversed first half, and `slow` points directly to the first node of the second half.
-   - If the list has **odd** length, the loop ends with `fast` at the last node (non-`None`), and `slow` at the exact middle node. Since the middle node does not affect palindrome symmetry, skip it with `slow = slow.next`.
-4. **Compare both halves**: walk `pre` (the reversed first half) and `slow` (the second half) together. If `pre.val != slow.val` at any step, return `False`; if all values match, return `True`.
+Honestly, this approach is not any simpler than just recording the node values in an array.
 
 ## Code
 
