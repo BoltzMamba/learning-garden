@@ -41,7 +41,21 @@ export function levelForCount(count: number, reference = 4): Level {
   return Math.min(4, Math.ceil((4 * count) / reference)) as Level;
 }
 
-export function buildCalendarYear(year: number, counts: ReadonlyMap<string, number>, today: string): CalendarYear {
+/** Each source contributes at most one check-in per day. */
+export function countCheckins(sources: readonly (readonly string[])[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const dates of sources) {
+    for (const date of new Set(dates)) counts.set(date, (counts.get(date) ?? 0) + 1);
+  }
+  return counts;
+}
+
+export function buildCalendarYear(
+  year: number,
+  counts: ReadonlyMap<string, number>,
+  today: string,
+  checkins: ReadonlyMap<string, number> = new Map(),
+): CalendarYear {
   const first = formatCalendarDate(year, 1, 1);
   const last = formatCalendarDate(year, 12, 31);
   let cursor = addDays(first, -dayOfWeek(first));
@@ -59,13 +73,14 @@ export function buildCalendarYear(year: number, counts: ReadonlyMap<string, numb
     for (let i = 0; i < 7; i++) {
       const { year: y, day } = parseCalendarDate(cursor);
       const inYear = y === year;
-      const count = inYear ? (counts.get(cursor) ?? 0) : 0;
+      const base = inYear ? (counts.get(cursor) ?? 0) : 0;
+      const count = base + (inYear ? (checkins.get(cursor) ?? 0) : 0);
       if (inYear) {
         total += count;
         if (count > 0) activeDays++;
         if (day === 1) monthStarts.push(weeks.length);
       }
-      week.push({ date: cursor, count, level: levelForCount(count, reference), inYear, isFuture: cursor > today });
+      week.push({ date: cursor, count, level: levelForCount(base, reference), inYear, isFuture: cursor > today });
       cursor = addDays(cursor, 1);
     }
     weeks.push(week);

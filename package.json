@@ -15,6 +15,7 @@
     "garden": "node scripts/garden.ts",
     "check:links": "node scripts/check-links.ts",
     "verify": "npm test && npm run check && npm run build && npm run check:links",
+    "calendar:sync": "node scripts/calendar-sync.ts",
     "github:sync": "node scripts/github-activity.ts",
     "github:check": "node scripts/check-github-data.ts",
     "translate": "node scripts/translate.ts",

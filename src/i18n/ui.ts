@@ -72,12 +72,13 @@ const zh = {
   'cal.githubUnavailable': 'GitHub 数据暂不可用，日历只显示笔记活动',
   'cal.githubUnsynced': '这一天的 GitHub 贡献尚未同步',
   'cal.githubUnsyncedShort': '未同步',
-  'cal.breakdown': '笔记 {notes} · GitHub {github}',
+  'cal.breakdown': '笔记 {notes} · GitHub {github} · 打卡 {checkins}',
   'cal.github': 'GitHub 贡献 {n} 次',
   'cal.github.one': 'GitHub 贡献 1 次',
   'cal.githubLink': '在 GitHub 查看 ↗',
   'cal.tip.notes': '笔记活动',
   'cal.tip.github': 'GitHub 贡献',
+  'cal.tip.checkins': '打卡',
   'cal.tip.total': '合计',
 
   'graph.title': '知识图谱',
@@ -313,7 +314,7 @@ const en: Record<UiKey, string> = {
   'cal.type.question': 'Answered',
   'cal.legend':
     'Shade = garden activity + GitHub contributions that day (as counted on GitHub’s contribution calendar). Reviewing a note twice in a day counts once; commits that only record notes are not counted twice.',
-  'cal.breakdown': 'notes {notes} · GitHub {github}',
+  'cal.breakdown': 'notes {notes} · GitHub {github} · Check-ins {checkins}',
   'cal.github': '{n} GitHub contributions',
   'cal.github.one': '1 GitHub contribution',
   'cal.githubSynced': 'GitHub data synced through {date}',
@@ -324,6 +325,7 @@ const en: Record<UiKey, string> = {
   'cal.githubLink': 'View on GitHub ↗',
   'cal.tip.notes': 'Notes',
   'cal.tip.github': 'GitHub',
+  'cal.tip.checkins': 'Check-ins',
   'cal.tip.total': 'Total',
 
   'graph.title': 'Knowledge graph',

@@ -1,6 +1,7 @@
 ---
+import calendarDays from '../data/calendar-days.json';
 import { countEventsByDate, type ActivityEvent } from '../lib/activity.ts';
-import { buildCalendarYear, calendarYears } from '../lib/calendar.ts';
+import { buildCalendarYear, calendarYears, countCheckins } from '../lib/calendar.ts';
 import { formatDisplayDate, parseCalendarDate } from '../lib/dates.ts';
 import { intlLocale, useTranslations, type Lang } from '../i18n/ui.ts';
 import { localePath } from '../i18n/paths.ts';
@@ -31,9 +32,10 @@ const locale = intlLocale[lang];
 const notesByDate = countEventsByDate(events);
 const counts = new Map(notesByDate);
 for (const [date, n] of github) counts.set(date, (counts.get(date) ?? 0) + n);
-const years = calendarYears(counts.keys(), today);
+const checkins = countCheckins([calendarDays]);
+const years = calendarYears([...counts.keys(), ...checkins.keys()], today);
 const currentYear = parseCalendarDate(today).year;
-const grids = years.map((y) => buildCalendarYear(y, counts, today));
+const grids = years.map((y) => buildCalendarYear(y, counts, today, checkins));
 
 const monthNames = Array.from({ length: 12 }, (_, m) =>
   new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, m, 1))),
@@ -47,7 +49,7 @@ const longDate = (date: string) =>
   formatDisplayDate(date, locale, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' });
 const countText = (n: number) => (n === 0 ? t('cal.noActivity') : t('cal.activities', { n }));
 const breakdown = (date: string) =>
-  t('cal.breakdown', { notes: notesByDate.get(date) ?? 0, github: unsynced(date) ? t('cal.githubUnsyncedShort') : (github.get(date) ?? 0) });
+  t('cal.breakdown', { checkins: checkins.get(date) ?? 0, notes: notesByDate.get(date) ?? 0, github: unsynced(date) ? t('cal.githubUnsyncedShort') : (github.get(date) ?? 0) });
 const syncStatus = !githubThrough
   ? t('cal.githubUnavailable')
   : t(githubError ? 'cal.githubSyncFailed' : 'cal.githubSynced', { date: githubThrough });
@@ -71,6 +73,7 @@ const payload = {
   githubUrl: githubDayUrl('__DATE__'),
   tipNotes: t('cal.tip.notes'),
   tipGithub: t('cal.tip.github'),
+  tipCheckins: t('cal.tip.checkins'),
   tipTotal: t('cal.tip.total'),
   unsyncedShort: t('cal.githubUnsyncedShort'),
   unsynced: t('cal.githubUnsynced'),
@@ -109,7 +112,7 @@ const payload = {
           {t('cal.yearTotal', { year: g.year, n: g.total, days: g.activeDays })}
           <span class="whitespace-nowrap">
             {' · '}
-            {t('cal.breakdown', { notes: yearSum(notesByDate, g.year), github: yearSum(github, g.year) })}
+            {t('cal.breakdown', { checkins: yearSum(checkins, g.year), notes: yearSum(notesByDate, g.year), github: yearSum(github, g.year) })}
           </span>
         </p>
         <div class="cal-scroll">
@@ -132,6 +135,7 @@ const payload = {
                     class="cell"
                     data-date={c.date}
                     data-level={c.level}
+                    data-checkins={checkins.get(c.date)}
                     data-notes={notesByDate.get(c.date) ?? 0}
                     data-github={github.get(c.date) ?? 0}
                     data-github-unsynced={unsynced(c.date) && !c.isFuture ? '' : undefined}
@@ -286,6 +290,9 @@ const payload = {
   .cell[data-level='4'] {
     background: var(--cal-4);
   }
+  .cell[data-checkins] {
+    background-image: linear-gradient(rgb(37 119 255 / 42%), rgb(37 119 255 / 42%));
+  }
   .cell[data-future] {
     opacity: 0.45;
   }
@@ -325,6 +332,7 @@ const payload = {
     unsynced: string;
     tipNotes: string;
     tipGithub: string;
+    tipCheckins: string;
     tipTotal: string;
     labels: Record<string, string>;
     empty: string;
@@ -372,7 +380,7 @@ const payload = {
         details.append(p);
       }
       if (!list.length) {
-        if (gh > 0 || notSynced) return;
+        if (gh > 0 || notSynced || cell.hasAttribute('data-checkins')) return;
         details.append(el('p', 'text-sm text-muted', payload.empty));
         return;
       }
@@ -439,10 +447,12 @@ const payload = {
       select(cells[Math.max(0, Math.min(cells.length - 1, next))], true);
     });
 
-    // Hover / focus tooltip: notes, GitHub and total for the day.
+    // Hover / focus tooltip: notes, GitHub, check-ins and total for the day.
     const tip = root.querySelector<HTMLElement>('[data-tip]')!;
     function showTip(cell: HTMLButtonElement) {
       const notes = Number(cell.dataset.notes ?? 0);
+      const dailyCheckins = Number(cell.dataset.checkins ?? 0);
+      const known = notes + dailyCheckins;
       const gh = Number(cell.dataset.github ?? 0);
       tip.replaceChildren();
       tip.append(el('b', '', cell.dataset.date!));
@@ -450,7 +460,8 @@ const payload = {
       const rows: [string, string, string][] = [
         [payload.tipNotes, String(notes), 'tip-row'],
         [payload.tipGithub, notSynced ? payload.unsyncedShort : String(gh), 'tip-row'],
-        [payload.tipTotal, notSynced ? `${notes}+?` : String(notes + gh), 'tip-row total'],
+        [payload.tipCheckins, String(dailyCheckins), 'tip-row'],
+        [payload.tipTotal, notSynced ? `${known}+?` : String(known + gh), 'tip-row total'],
       ];
       for (const [label, n, cls] of rows) {
         const row = el('div', cls);
